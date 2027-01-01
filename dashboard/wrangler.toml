@@ -1,0 +1,23 @@
+name = "vortex-dashboard"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Icons and the app manifest. The dashboard page itself is served by the worker, behind the login.
+[assets]
+directory = "./public"
+
+# Every minute: check the board is still reporting, and send an ntfy alert if not.
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vortex-dashboard"
+database_id = "YOUR_D1_DATABASE_ID"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+# Secrets (set with wrangler secret put, never stored here): REPORT_KEY, DASH_KEY, NTFY_TOPIC
