@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vortex Bot dashboard</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#17151f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vortex Bot">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f2f8,#0e0d14);--panel:light-dark(#fff,#17151f);--ink:light-dark(#16141d,#f1eff7);--mute:light-dark(#5b5869,#a8a4b8);
+  --line:light-dark(#e4e1ec,#2a2736);--accent:light-dark(#7c3aed,#9b6cf6);--soft:light-dark(#efe9fd,#241d38);
+  --good:#0aac23;--bad:#dc3c3d;--warn:#fbb315;
+  --goodbg:light-dark(#e2f5e5,#10261a);--badbg:light-dark(#fde4e4,#3b1416);--warnbg:light-dark(#fff2d2,#372a0b)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
+  padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3,.big{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+header .wrap{display:flex;align-items:center;gap:12px;padding-block:12px;flex-wrap:wrap}
+header img{width:38px;height:38px;border-radius:10px}
+header h1{font-size:19px;margin:0;line-height:1.15}
+header p{margin:0;color:var(--mute);font-size:14px}
+.grow{flex:1}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.band{background:var(--goodbg);transition:background .3s}
+.band.bad{background:var(--badbg)}.band.warn{background:var(--warnbg)}.band.none{background:var(--soft)}
+.band .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;padding-block:30px}
+.state{display:flex;align-items:center;gap:16px}
+.dot{width:22px;height:22px;border-radius:50%;flex:none;background:var(--good);box-shadow:0 0 0 7px color-mix(in srgb,var(--good) 22%,transparent)}
+.bad .dot{background:var(--bad);box-shadow:0 0 0 7px color-mix(in srgb,var(--bad) 25%,transparent);animation:pulse 1s ease-in-out infinite alternate}
+.warn .dot{background:var(--warn);box-shadow:0 0 0 7px color-mix(in srgb,var(--warn) 25%,transparent)}
+.none .dot{background:var(--accent);box-shadow:none}
+@keyframes pulse{to{box-shadow:0 0 0 13px color-mix(in srgb,var(--bad) 8%,transparent)}}
+.state h2{font-size:clamp(36px,6.5vw,52px);line-height:1.05;margin:0}
+.sub{margin:12px 0 0;font-size:17px;max-width:62ch}
+.avail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-self:center}
+.avail div{background:var(--panel);border-radius:14px;padding:12px 14px}
+.avail b{display:block;font:700 clamp(22px,3.2vw,32px)/1.15 "Inter Tight",Inter,sans-serif}
+.avail span,.avail small{color:var(--mute);font-size:13px;display:block}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+@media(max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--panel);border-radius:14px;padding:14px 16px}
+.tile span{color:var(--mute);font-size:14px;display:block}
+.tile b{font:700 30px/1.15 "Inter Tight",Inter,sans-serif;display:block;margin-top:2px}
+.tile small{color:var(--mute);font-size:13px;display:block}
+.tile.hot b{color:var(--accent)}
+.tile.wide{grid-column:1/-1}
+.meter{height:10px;border-radius:5px;background:var(--soft);margin-top:10px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:5px;background:var(--accent)}
+section h2{font-size:22px;margin:0}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin:32px 0 12px}
+.seg{display:flex;gap:6px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:10px}
+.chart{background:var(--panel);border-radius:14px;padding:14px 16px 10px;position:relative}
+.chart header{all:unset;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.chart h3{margin:0;font-size:16px}
+.chart .now{color:var(--mute);font-size:14px;text-align:end}
+.chart svg{display:block;width:100%;height:170px;margin-top:6px;touch-action:pan-y;overflow:visible}
+.chart svg text{fill:var(--mute);font-size:12px;font-family:Inter,system-ui,sans-serif}
+.tip{position:absolute;top:0;left:0;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;padding:5px 9px;border-radius:8px;white-space:nowrap;display:none;z-index:2}
+.key{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:8px}
+.key i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+.card{background:var(--panel);border-radius:14px;padding:16px}
+.card h3{margin:0 0 10px;font-size:17px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;color:var(--mute);font-weight:500;font-size:13px;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.kind{display:inline-flex;align-items:center;gap:7px;font-weight:600;white-space:nowrap}
+.kind i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.ongoing{color:var(--bad);font-weight:600}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 16px;margin:0}
+dt{color:var(--mute)}dd{margin:0;font-weight:500}
+.feat{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.feat span{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--goodbg)}
+.feat span.no{background:var(--badbg)}
+code{background:var(--soft);padding:2px 7px;border-radius:6px;overflow-wrap:anywhere;font-size:15px}
+ol{padding-inline-start:20px;margin:10px 0}ol li{margin-bottom:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mute{color:var(--mute)}
+#qr{margin-top:12px}#qr svg{background:#fff;border-radius:10px;width:220px;height:auto;display:block}
+details{margin-top:10px}summary{cursor:pointer;color:var(--mute);min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+#conn{color:var(--bad);font-weight:600;font-size:14px}
+.switch{display:inline-flex;align-items:center;gap:12px;font-weight:600;padding-inline:10px 16px}
+.switch .track{width:46px;height:26px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.switch .track::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:transform .2s}
+.switch[aria-checked=true] .track{background:var(--good)}
+.switch[aria-checked=true] .track::after{transform:translateX(20px)}
+.switch:disabled{opacity:.6;cursor:progress}
+.setting{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.setting p{margin:4px 0 0;max-width:70ch}
+footer{color:var(--mute);font-size:13px;padding:28px 0 40px}
+@media(max-width:780px){.band .wrap,.cols{grid-template-columns:minmax(0,1fr)}.band .wrap{padding-block:22px}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack tr:last-child{border:0}
+  .stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <img src="/icon-192.png" alt="">
+  <div class="grow"><h1>Vortex Bot</h1><p>Vortex Studios Discord · bot dashboard</p></div>
+  <span id="conn" role="status"></span>
+  <span class="mute" id="updated"></span>
+</div></header>
+
+<div class="band none" id="band"><div class="wrap">
+  <div>
+    <div class="state"><span class="dot" aria-hidden="true"></span><h2 id="stateWord">Loading…</h2></div>
+    <p class="sub" id="stateText">Getting the latest report from the board.</p>
+  </div>
+  <div class="avail" id="avail" aria-label="Time online">
+    <div><span>Online, 24 h</span><b>–</b></div><div><span>Online, 7 days</span><b>–</b></div><div><span>Online, 30 days</span><b>–</b></div>
+  </div>
+</div></div>
+
+<main class="wrap">
+  <div class="tiles" id="tiles"></div>
+
+  <section>
+    <div class="head"><h2>Settings</h2></div>
+    <div class="card setting">
+      <div>
+        <h3 style="margin:0" id="modLabel">Moderator applications</h3>
+        <p class="mute" id="modText" role="status"></p>
+      </div>
+      <button class="switch" id="modBtn" role="switch" aria-checked="true" aria-labelledby="modLabel"><span class="track" aria-hidden="true"></span><span id="modWord">Open</span></button>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2>History</h2>
+      <div class="seg" role="group" aria-label="Time range">
+        <button data-h="24">24 h</button><button data-h="168">7 days</button><button data-h="720">30 days</button>
+      </div>
+    </div>
+    <div class="charts" id="charts"></div>
+    <div class="key"><span><i style="background:color-mix(in srgb,var(--bad) 22%,transparent)"></i>Board offline or off Discord</span><span>Gaps in a line: no reports</span></div>
+    <details><summary>Show the history as a table</summary><div class="scroll" id="histTable"></div></details>
+  </section>
+
+  <section>
+    <div class="head"><h2>Board and outages</h2></div>
+    <div class="cols">
+      <div class="card"><h3>Outages and restarts</h3><div id="events"></div></div>
+      <div class="card"><h3>The board</h3><dl id="board"></dl><div class="feat" id="feat"></div></div>
+    </div>
+  </section>
+
+  <section id="alerts">
+    <div class="head"><h2>Alerts on your phone</h2></div>
+    <div class="cols">
+      <div class="card">
+        <h3>Get notified</h3>
+        <p class="mute" style="margin:0">If the board stops reporting for 3 minutes, or stays off Discord for 3 minutes, an alert goes to the ntfy app. Another follows after 1 hour, then every 6 hours, and one more when it's back.</p>
+        <ol>
+          <li>Install <b>ntfy</b> (free) from the App Store or Google Play. On a computer, open <a href="https://ntfy.sh/app">ntfy.sh/app</a> and allow notifications.</li>
+          <li>Tap <b>+</b> and subscribe to this topic (server: ntfy.sh):<div class="row" style="margin-top:6px"><code id="topic">…</code><button id="copy">Copy</button></div></li>
+          <li><div class="row">Then check it works: <button id="test">Send a test alert</button><span id="testMsg" class="mute" role="status"></span></div></li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Open this on your phone</h3>
+        <p class="mute" style="margin:0">Scan with your phone's camera to log in there, then use Add to Home Screen to keep it like an app. The code holds your dashboard key, so don't share it.</p>
+        <div class="row" style="margin-top:12px"><button id="qrBtn">Show login code</button><button id="linkBtn">Copy login link</button></div>
+        <div id="qr"></div>
+      </div>
+    </div>
+  </section>
+  <footer>Updates every 20 seconds. The board reports about once a minute; history is kept for 30 days. Times are in your time zone.</footer>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = n => (n == null || Number.isNaN(+n) ? '–' : Math.round(+n).toLocaleString());
+const nowS = () => Date.now() / 1000;
+function dur(s) {
+  s = Math.max(0, Math.round(s));
+  if (s < 60) return s + ' s';
+  const m = Math.round(s / 60);
+  if (m < 60) return m + ' min';
+  const h = Math.floor(m / 60), mm = m % 60;
+  if (h < 48) return h + ' h' + (mm ? ' ' + mm + ' min' : '');
+  return Math.round(h / 24) + ' days';
+}
+const ago = t => (nowS() - t < 5 ? 'just now' : dur(nowS() - t) + ' ago');
+const when = t => {
+  const d = new Date(t * 1000), today = new Date();
+  const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  if (d.toDateString() === today.toDateString()) return 'today ' + time;
+  const y = new Date(today); y.setDate(y.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return 'yesterday ' + time;
+  return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + time;
+};
+const signal = r => r >= -60 ? 'strong' : r >= -70 ? 'good' : r >= -80 ? 'weak' : 'very weak';
+
+let S = null, H = null, range = 24;
+try { range = +localStorage.getItem('range') || 24; } catch {}
+
+async function get(u, opt) {
+  const r = await fetch(u, { cache: 'no-store', ...opt });
+  if (r.status === 401) { location.reload(); throw new Error('login'); }
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+// ---------- Status ----------
+function renderStatus() {
+  if (!S) return;
+  const L = S.last || {}, t = nowS();
+  const off = S.events.find(e => e.kind === 'offline' && e.end == null);
+  const dis = S.events.find(e => e.kind === 'discord' && e.end == null);
+  const boot = S.events.find(e => e.kind === 'restart');
+  const upText = L.up != null ? `Running ${dur(L.up + (t - S.seen))} since the last start` + (L.boot ? ` (${L.boot})` : '') + '.' : '';
+  const st = {
+    online: ['', 'Online', `Connected to Discord. Last report ${ago(S.seen)}. ${upText}`],
+    connecting: ['warn', 'Connecting', `The board is on but is still connecting to Discord. Last report ${ago(S.seen)}.`],
+    discord: ['warn', 'Off Discord', `The board is on and reporting, but has not been connected to Discord since ${dis ? when(dis.start) : 'a while'}. Tickets and commands are down. It restarts itself after 30 minutes.`],
+    late: ['warn', 'Report late', `No report for ${dur(t - S.seen)}. If nothing arrives by ${Math.round(S.offlineAfter / 60)} minutes, you'll get an alert.`],
+    offline: ['bad', 'Offline', `No report from the board for ${off ? dur(t - off.start) : '?'}, since ${off ? when(off.start) : '?'}. It may have lost power or Wi-Fi. Tickets, welcomes and commands are down.`],
+    never: ['none', 'Waiting for the board', 'No report has arrived yet. Plug the board into the PC and run set-dashboard.ps1.'],
+  }[S.state] || ['none', S.state, ''];
+  $('#band').className = 'band ' + (st[0] || 'good');
+  $('#stateWord').textContent = st[1];
+  $('#stateText').textContent = st[2];
+  document.title = (S.state === 'offline' ? '🔴 ' : S.state === 'online' ? '' : '🟡 ') + 'Vortex Bot dashboard';
+  $('#updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+
+  const av = [['day', 'Online, 24 h'], ['week', 'Online, 7 days'], ['month', 'Online, 30 days']].map(([k, label]) => {
+    const a = S.avail[k];
+    if (!a) return `<div><span>${label}</span><b>–</b><small>not enough data yet</small></div>`;
+    const pct = a.pct * 100;
+    return `<div><span>${label}</span><b>${pct >= 99.95 ? '100' : pct.toFixed(pct >= 99 ? 2 : 1)}%</b><small>${a.down ? 'down ' + dur(a.down) : 'no outages'}</small></div>`;
+  });
+  $('#avail').innerHTML = av.join('');
+
+  const D = S.day || {};
+  const lock = ['Open', 'Locking…', 'Locked down', 'Unlocking…'][L.lock] || '–';
+  const gb = mb => (mb / 1024).toFixed(1) + ' GB';
+  const tiles = [
+    ['Members', num(L.members), L.presence != null ? num(L.presence) + ' online now' : ''],
+    ['Messages, 24 h', num(D.dm), 'in all channels'],
+    ['Joined, 24 h', num(D.dj), num(D.dl) + ' left'],
+    ['Open tickets', num(L.tickets), num(L.ticketTotal) + ' opened in total', L.tickets > 0],
+    ['Applications', num(L.apps), 'waiting for a decision', L.apps > 0],
+    ['Commands, 24 h', num(D.dc), 'slash commands used'],
+    ['Members with XP', num(L.xpMembers), L.topLevel != null ? 'top level ' + L.topLevel : ''],
+    ['Server', lock, L.lock ? 'lockdown is on' : 'not locked down', L.lock > 0],
+  ];
+  $('#tiles').innerHTML = tiles.map(([k, v, s, hot]) => `<div class="tile${hot ? ' hot' : ''}"><span>${esc(k)}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`).join('') + sdTile(L, gb);
+
+  const kinds = { offline: ['Offline', 'var(--bad)'], discord: ['Off Discord', 'var(--warn)'], restart: ['Restart', 'var(--accent)'] };
+  $('#events').innerHTML = S.events.length ? `<table class="stack"><thead><tr><th>What</th><th>When</th><th>How long</th><th>Details</th></tr></thead><tbody>` +
+    S.events.slice(0, 25).map(e => {
+      const k = kinds[e.kind] || [e.kind, 'var(--mute)'];
+      const len = e.kind === 'restart' ? '' : e.end == null ? `<span class="ongoing">ongoing, ${esc(dur(t - e.start))}</span>` : esc(dur(e.end - e.start));
+      return `<tr><td><span class="kind"><i style="background:${k[1]}"></i>${esc(k[0])}</span></td><td>${esc(when(e.start))}</td><td>${len}</td><td>${esc(e.note || '')}</td></tr>`;
+    }).join('') + '</tbody></table>' : '<p class="mute">No outages or restarts recorded yet.</p>';
+
+  const rows = [
+    ['Last report', S.seen ? when(S.seen) : '–'],
+    ['Running for', L.up != null ? dur(L.up + (t - S.seen)) : '–'],
+    ['Last start', boot ? `${when(boot.start)}, ${boot.note}` : (L.boot || '–')],
+    ['Wi-Fi signal', L.rssi != null ? `${L.rssi} dBm (${signal(L.rssi)})` : '–'],
+    ['Discord ping', L.ping ? L.ping + ' ms' : '–'],
+    ['SD card', L.sdSize == null ? '–' : L.sdSize > 0 ? `${gb(L.sdFree)} free of ${gb(L.sdSize)}` : 'no card found'],
+    ['Free working memory (RAM)', L.heap != null ? `${Math.round(L.heap / 1024)} KB (lowest ${Math.round(L.minHeap / 1024)} KB)` : '–'],
+    ['Reconnects', L.gwDrops != null ? `${L.gwDrops} to Discord, ${L.wifiDrops} Wi-Fi drops since the last start` : '–'],
+    ['Firmware', L.fw ? `built ${L.fw}, slot ${L.slot}` : '–'],
+  ];
+  $('#board').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  $('#feat').innerHTML = Object.entries(L.features || {}).map(([k, v]) => `<span class="${v ? '' : 'no'}">${v ? '✓' : '✗'} ${esc(k)}</span>`).join('');
+  $('#topic').textContent = S.ntfy || 'not set up';
+  renderSettings();
+  labelStack();
+}
+function sdTile(L, gb) {  // the micro SD card in the board, across the full width under the other tiles
+  if (L.sdSize == null) return '';
+  if (!L.sdSize) return '<div class="tile wide"><span>SD card storage</span><b>No card found</b><small>The bot works without it. It looks again every 10 minutes.</small></div>';
+  const used = Math.max(0, L.sdSize - L.sdFree), pct = used / L.sdSize * 100;
+  const usedText = used >= 1024 ? gb(used) : num(used) + ' MB';
+  return `<div class="tile wide"><span>SD card storage</span><b>${esc(gb(L.sdFree))} free</b><small>${esc(usedText)} used of ${esc(gb(L.sdSize))}</small><div class="meter" role="img" aria-label="${pct.toFixed(1)}% used"><i style="width:${used ? Math.max(pct, 0.5) : 0}%"></i></div></div>`;
+}
+function renderSettings() {
+  const want = S.settings?.modApps ?? true, has = (S.last || {}).modApps;
+  $('#modBtn').setAttribute('aria-checked', want);
+  $('#modWord').textContent = want ? 'Open' : 'Closed';
+  $('#modText').textContent = has === undefined ? 'The bot needs its 2026-12-16 update before this switch does anything.'
+    : has !== want ? (S.state === 'online' ? 'Sending this to the bot. It picks it up with its next report, within about a minute.' : 'The bot picks this up when it is back online.')
+    : want ? 'Members can apply with the 🛡️ Apply for Moderator button in apply-to-join.'
+    : 'Closed: the Apply for Moderator button is hidden. Applications already sent can still be accepted or denied.';
+}
+function labelStack() {  // on phones each table row stacks, with the column name beside each value
+  for (const c of document.querySelectorAll('.stack td')) c.dataset.l = c.closest('table').rows[0].cells[c.cellIndex]?.textContent || '';
+}
+
+// ---------- Charts ----------
+const CHARTS = [
+  { id: 'presence', title: 'Members online', fmt: v => num(v) + ' online', zero: true },
+  { id: 'dm', title: 'Messages', bars: true, fmt: v => num(v) + ' messages', zero: true },
+  { id: 'rssi', title: 'Wi-Fi signal', fmt: v => Math.round(v) + ' dBm' },
+  { id: 'heap', title: 'Free working memory (RAM)', fmt: v => Math.round(v / 1024) + ' KB', zero: true },
+];
+$('#charts').innerHTML = CHARTS.map(c => `<div class="chart"><header><h3>${c.title}</h3><span class="now" id="n-${c.id}"></span></header><svg id="c-${c.id}" role="img" aria-label="${c.title} over time"></svg><div class="tip" id="t-${c.id}"></div></div>`).join('');
+
+function ticks(lo, hi, n, whole) {
+  const span = hi - lo || 1, raw = span / n, mag = 10 ** Math.floor(Math.log10(raw));
+  let step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw) || raw;
+  if (whole) step = Math.max(1, Math.round(step));  // counts: no half members
+  const out = [];
+  for (let v = Math.floor(lo / step) * step; v <= hi + step * 0.001; v += step) out.push(+v.toFixed(6));
+  if (out[out.length - 1] < hi) out.push(out[out.length - 1] + step);
+  return out;
+}
+const bucketLabel = t => {
+  const d = new Date(t * 1000);
+  return range === 24 ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : d.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric' });
+};
+
+function draw(c) {
+  const svg = $('#c-' + c.id), W = svg.clientWidth, HH = 170;
+  if (!W || !H) return;
+  const b = H.bucket, from = Math.floor(H.from / b) * b, to = H.to;
+  const byT = new Map(H.rows.map(r => [r.t, r]));
+  const pts = [];
+  for (let t = from; t <= to; t += b) { const r = byT.get(t); pts.push({ t, v: r && r[c.id] != null ? +r[c.id] : null }); }
+  const vals = pts.map(p => p.v).filter(v => v != null);
+  const L = 46, R = 6, T = 8, B = 24;
+  let lo = vals.length ? Math.min(...vals) : 0, hi = vals.length ? Math.max(...vals) : 1;
+  if (c.zero) lo = 0;
+  if (hi - lo < 1) { hi = lo + 1; if (!c.zero) lo -= 1; }
+  const tk = ticks(lo, hi, 3, c.zero && c.id !== 'heap');
+  lo = tk[0]; hi = tk[tk.length - 1];
+  const x = t => L + (t - from) / (to - from) * (W - L - R), y = v => T + (1 - (v - lo) / (hi - lo)) * (HH - T - B);
+  let s = '';
+  for (const e of (S ? S.events : [])) {  // outage periods
+    if (e.kind === 'restart') continue;
+    const a = Math.max(e.start, from), z = Math.min(e.end ?? nowS(), to);
+    if (z > a) s += `<rect x="${x(a)}" y="${T}" width="${Math.max(2, x(z) - x(a))}" height="${HH - T - B}" style="fill:color-mix(in srgb,var(--bad) 22%,transparent)"/>`;
+  }
+  for (const v of tk) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${esc(c.id === 'heap' ? Math.round(v / 1024) + 'K' : num(v))}</text>`;
+  const nX = Math.max(2, Math.min(5, Math.floor((W - L) / 110)));
+  for (let i = 0; i <= nX; i++) {
+    const t = from + (to - from) * i / nX;
+    s += `<text x="${x(t)}" y="${HH - 6}" text-anchor="${i === 0 ? 'start' : i === nX ? 'end' : 'middle'}">${esc(bucketLabel(t))}</text>`;
+  }
+  if (c.bars) {
+    const bw = Math.max(1, (W - L - R) / pts.length - 2);
+    for (const p of pts) if (p.v) {
+      const h = Math.max(1, y(lo) - y(p.v)), r = Math.min(4, bw / 2, h);
+      const x0 = x(p.t) + 1, y0 = y(lo) - h;
+      s += `<path d="M${x0},${y(lo)}V${y0 + r}Q${x0},${y0} ${x0 + r},${y0}H${x0 + bw - r}Q${x0 + bw},${y0} ${x0 + bw},${y0 + r}V${y(lo)}Z" style="fill:var(--accent)"/>`;
+    }
+  } else {
+    let d = '', pen = false;
+    for (const p of pts) { if (p.v == null) { pen = false; continue; } d += (pen ? 'L' : 'M') + x(p.t + b / 2).toFixed(1) + ',' + y(p.v).toFixed(1); pen = true; }
+    s += `<path d="${d}" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach((p, i) => {  // a reading with no neighbours would draw no line: show it as a dot
+      if (p.v != null && pts[i - 1]?.v == null && pts[i + 1]?.v == null) s += `<circle cx="${x(p.t + b / 2)}" cy="${y(p.v)}" r="4" style="fill:var(--accent)"/>`;
+    });
+  }
+  s += `<line id="h-${c.id}" y1="${T}" y2="${HH - B}" style="stroke:var(--mute)" stroke-dasharray="3 3" visibility="hidden"/><circle id="d-${c.id}" r="4.5" style="fill:var(--accent);stroke:var(--panel)" stroke-width="2" visibility="hidden"/>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${HH}`);
+  svg.innerHTML = s;
+  const last = [...pts].reverse().find(p => p.v != null);
+  $('#n-' + c.id).textContent = c.bars ? num(vals.reduce((a, v) => a + v, 0)) + ' in this range' : last ? 'now ' + c.fmt(last.v) : 'no data yet';
+  c.pts = pts; c.x = x; c.y = y; c.b = b;
+}
+
+function hover(c, e) {
+  const svg = $('#c-' + c.id), tip = $('#t-' + c.id), r = svg.getBoundingClientRect();
+  if (!c.pts) return;
+  const px = e.clientX - r.left;
+  let best = null, bd = Infinity;
+  for (const p of c.pts) { const dx = Math.abs(c.x(p.t + c.b / 2) - px); if (dx < bd) { bd = dx; best = p; } }
+  const hl = $('#h-' + c.id), dot = $('#d-' + c.id);
+  if (!best) return;
+  const cx = c.x(best.t + c.b / 2);
+  hl.setAttribute('x1', cx); hl.setAttribute('x2', cx); hl.setAttribute('visibility', 'visible');
+  if (best.v != null && !c.bars) { dot.setAttribute('cx', cx); dot.setAttribute('cy', c.y(best.v)); dot.setAttribute('visibility', 'visible'); } else dot.setAttribute('visibility', 'hidden');
+  tip.textContent = bucketLabel(best.t) + ' · ' + (best.v == null ? 'no report' : c.fmt(best.v));
+  tip.style.display = 'block';
+  const box = svg.parentElement.getBoundingClientRect();
+  const left = Math.min(Math.max(r.left - box.left + cx - tip.offsetWidth / 2, 4), box.width - tip.offsetWidth - 4);
+  tip.style.transform = `translate(${left}px, ${r.top - box.top - tip.offsetHeight + 4}px)`;
+}
+for (const c of CHARTS) {
+  const svg = $('#c-' + c.id);
+  svg.addEventListener('pointermove', e => hover(c, e));
+  svg.addEventListener('pointerdown', e => hover(c, e));
+  svg.addEventListener('pointerleave', () => {
+    $('#t-' + c.id).style.display = 'none';
+    for (const k of ['h', 'd']) { const el = $(`#${k}-${c.id}`); if (el) el.setAttribute('visibility', 'hidden'); }
+  });
+}
+
+function renderCharts() {
+  for (const c of CHARTS) draw(c);
+  if (!H) return;
+  $('#histTable').innerHTML = `<table><thead><tr><th>Time</th><th>Members online</th><th>Messages</th><th>Wi-Fi</th><th>Free RAM</th><th>Discord ping</th></tr></thead><tbody>` +
+    [...H.rows].reverse().map(r => `<tr><td>${esc(bucketLabel(r.t))}</td><td>${num(r.presence)}</td><td>${num(r.dm)}</td><td>${r.rssi != null ? Math.round(r.rssi) + ' dBm' : '–'}</td><td>${r.heap != null ? Math.round(r.heap / 1024) + ' KB' : '–'}</td><td>${r.ping ? Math.round(r.ping) + ' ms' : '–'}</td></tr>`).join('') +
+    '</tbody></table>';
+}
+const chartsObserver = new ResizeObserver(() => renderCharts());
+chartsObserver.observe($('#charts'));
+
+function setRange(h) {
+  range = h;
+  try { localStorage.setItem('range', h); } catch {}
+  for (const b of document.querySelectorAll('[data-h]')) b.setAttribute('aria-pressed', +b.dataset.h === h);
+  loadHistory();
+}
+for (const b of document.querySelectorAll('[data-h]')) b.addEventListener('click', () => setRange(+b.dataset.h));
+
+// ---------- Loading ----------
+async function loadStatus() {
+  try { S = await get('/api/status'); $('#conn').textContent = ''; renderStatus(); }
+  catch (e) { if (e.message !== 'login') $('#conn').textContent = 'Can\'t reach the dashboard. Retrying…'; }
+}
+async function loadHistory() {
+  try { H = await get('/api/history?h=' + range); renderCharts(); } catch {}
+}
+
+// ---------- Settings ----------
+$('#modBtn').addEventListener('click', async () => {
+  if (!S) return;
+  const btn = $('#modBtn'), want = btn.getAttribute('aria-checked') !== 'true';
+  btn.disabled = true;
+  try {
+    S.settings = await get('/api/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ modApps: want }) });
+    renderSettings();
+  } catch (e) { if (e.message !== 'login') $('#modText').textContent = 'Could not save that. Try again.'; }
+  btn.disabled = false;
+});
+
+// ---------- Alerts and phone ----------
+$('#copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(S.ntfy); $('#copy').textContent = 'Copied'; } catch { $('#copy').textContent = 'Select and copy it'; }
+  setTimeout(() => ($('#copy').textContent = 'Copy'), 2000);
+});
+$('#test').addEventListener('click', async () => {
+  $('#testMsg').textContent = 'Sending…';
+  try { const r = await get('/api/test', { method: 'POST' }); $('#testMsg').textContent = r.ok ? 'Sent. Check your phone.' : 'ntfy did not accept it.'; }
+  catch { $('#testMsg').textContent = 'Could not send it.'; }
+});
+let loginUrl = null;
+const getLink = async () => loginUrl || (loginUrl = (await get('/api/login-link')).url);
+$('#linkBtn').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(await getLink()); $('#linkBtn').textContent = 'Copied'; } catch { $('#linkBtn').textContent = 'Could not copy'; }
+  setTimeout(() => ($('#linkBtn').textContent = 'Copy login link'), 2000);
+});
+$('#qrBtn').addEventListener('click', async () => {
+  const box = $('#qr');
+  if (box.innerHTML) { box.innerHTML = ''; $('#qrBtn').textContent = 'Show login code'; return; }
+  box.textContent = 'Loading…';
+  try {
+    if (!window.qrcode) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+    const q = qrcode(0, 'M'); q.addData(await getLink()); q.make();
+    box.innerHTML = q.createSvgTag({ cellSize: 5, margin: 3, scalable: true });
+    $('#qrBtn').textContent = 'Hide login code';
+  } catch { box.textContent = 'Could not make the code. Use Copy login link instead.'; }
+});
+
+setRange(range);
+loadStatus();
+setInterval(loadStatus, 20000);
+setInterval(loadHistory, 300000);
+setInterval(renderStatus, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadStatus(); loadHistory(); } });
+}
+</script>
+</body>
+</html>
